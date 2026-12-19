@@ -101,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Sună clopoțelul puternic, apoi rostește mesajul cu voce feminină
+        // Sună clopoțelul puternic, apoi rostește mesajul pe telefon
     function speakReminder(text) {
         playChime();
 
@@ -108,20 +109,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
                 const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'ro-RO';
-                utterance.volume = 1.0; // Volum maxim
+                utterance.lang = 'ro-RO'; // Lasă telefonul să aleagă automat vocea feminină nativă
+                utterance.volume = 1.0;
                 utterance.rate = 0.95;
-                utterance.pitch = 1.08; // Ton ușor mai cald și feminin
-
-                const selectedVoice = getRomanianFemaleVoice();
-                if (selectedVoice) {
-                    utterance.voice = selectedVoice;
-                }
-
+                utterance.pitch = 1.05;
                 window.speechSynthesis.speak(utterance);
             }
-        }, 750);
+        }, 800);
     }
+
 
 
 
@@ -170,17 +166,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Deblochează motorul audio pe telefon la apăsarea butonului Add
                       // Deblochează atât clopoțelul, cât și vocea pe telefon la apăsarea butonului Add
-            if (isManualTime) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) {
-                    const tempCtx = new AudioContext();
-                    tempCtx.resume();
-                }
-                if ('speechSynthesis' in window) {
-                    const unlock = new SpeechSynthesisUtterance('');
-                    window.speechSynthesis.speak(unlock);
-                }
+                       // Deblochează motorul vocal pe telefon rostind "Salvat" când pui o oră
+            if (isManualTime && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const confirmVoice = new SpeechSynthesisUtterance('Salvat');
+                confirmVoice.lang = 'ro-RO';
+                confirmVoice.volume = 1.0;
+                window.speechSynthesis.speak(confirmVoice);
             }
+
         }
 
     });
