@@ -1,6 +1,6 @@
 {
   "name": "JUST TO DO - Time Planner",
-  "short_name": "JUST TO DO",
+  "short_name": "JUST",
   "description": "Agendă vizuală pe intervale orare cu remindere vocale.",
   "start_url": ".",
   "display": "standalone",
