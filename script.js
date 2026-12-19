@@ -15,6 +15,78 @@ document.addEventListener('DOMContentLoaded', () => {
         '4': { label: 'Noapte (00:00 - 06:00)' }        // Stânga-Sus
     };
 
+    // 1. Un singur AudioContext global pentru clopoțel
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const sharedAudioCtx = AudioCtx ? new AudioCtx() : null;
+
+    function unlockAudioOnMobile() {
+        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume();
+        }
+    }
+
+    // Deblochează audio la prima atingere oriunde pe ecranul telefonului
+    document.addEventListener('click', unlockAudioOnMobile, { once: true });
+    document.addEventListener('touchstart', unlockAudioOnMobile, { once: true });
+
+    // Clopoțel puternic pe 2 note
+    function playChime() {
+        if (!sharedAudioCtx) return;
+        if (sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume();
+        }
+
+        const now = sharedAudioCtx.currentTime;
+
+        function ringNote(freq, startTime, duration) {
+            const oscMain = sharedAudioCtx.createOscillator();
+            const gainMain = sharedAudioCtx.createGain();
+            oscMain.type = 'triangle';
+            oscMain.frequency.setValueAtTime(freq, startTime);
+
+            gainMain.gain.setValueAtTime(1.0, startTime);
+            gainMain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            oscMain.connect(gainMain);
+            gainMain.connect(sharedAudioCtx.destination);
+            oscMain.start(startTime);
+            oscMain.stop(startTime + duration);
+
+            const oscOver = sharedAudioCtx.createOscillator();
+            const gainOver = sharedAudioCtx.createGain();
+            oscOver.type = 'sine';
+            oscOver.frequency.setValueAtTime(freq * 2, startTime);
+
+            gainOver.gain.setValueAtTime(0.45, startTime);
+            gainOver.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.7);
+
+            oscOver.connect(gainOver);
+            gainOver.connect(sharedAudioCtx.destination);
+            oscOver.start(startTime);
+            oscOver.stop(startTime + duration * 0.7);
+        }
+
+        ringNote(659.25, now, 0.9);
+        ringNote(880.00, now + 0.28, 1.3);
+    }
+
+    // Sună clopoțelul și pornește vocea imediat
+    function speakReminder(text) {
+        playChime();
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.resume();
+
+            const utterance = new SpeechSynthesisUtterance(`. . . ${text}`);
+            utterance.lang = 'ro-RO';
+            utterance.volume = 1.0;
+            utterance.rate = 0.95;
+            utterance.pitch = 1.05;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
     // Obține ora exactă curentă în format HH:MM
     function getCurrentTimeStr() {
         const now = new Date();
@@ -32,97 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return '4';
     }
 
-    // Funcția de voce în limba română
-       // Generează un sunet plăcut de clopoțel (două note: Mi5 -> La5) fără fișiere externe
-       // Clopoțel mult mai puternic și clar (combină două forme de undă la volum maxim)
-    function playChime() {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-
-        const ctx = new AudioContext();
-        const now = ctx.currentTime;
-
-        function ringNote(freq, startTime, duration) {
-            // Unda principală (triangle se aude mult mai tare decât sine pe difuzoarele de telefon)
-            const oscMain = ctx.createOscillator();
-            const gainMain = ctx.createGain();
-            oscMain.type = 'triangle';
-            oscMain.frequency.setValueAtTime(freq, startTime);
-
-            // Volum la maxim (1.0)
-            gainMain.gain.setValueAtTime(1.0, startTime);
-            gainMain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
-            oscMain.connect(gainMain);
-            gainMain.connect(ctx.destination);
-            oscMain.start(startTime);
-            oscMain.stop(startTime + duration);
-
-            // Armonică înaltă (octava superioară) pentru strălucire metalică de clopoțel
-            const oscOver = ctx.createOscillator();
-            const gainOver = ctx.createGain();
-            oscOver.type = 'sine';
-            oscOver.frequency.setValueAtTime(freq * 2, startTime);
-
-            gainOver.gain.setValueAtTime(0.45, startTime);
-            gainOver.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.7);
-
-            oscOver.connect(gainOver);
-            gainOver.connect(ctx.destination);
-            oscOver.start(startTime);
-            oscOver.stop(startTime + duration * 0.7);
-        }
-
-        // Ding - Dong puternic
-        ringNote(659.25, now, 0.9);        // Mi5
-        ringNote(880.00, now + 0.28, 1.3); // La5
-    }
-
-    // Selectează automat o voce feminină în limba română, dacă este disponibilă pe dispozitiv
-    function getRomanianFemaleVoice() {
-        const voices = window.speechSynthesis.getVoices();
-        const roVoices = voices.filter(v => v.lang.toLowerCase().includes('ro'));
-
-        if (roVoices.length === 0) return null;
-
-        // Caută explicit nume cunoscute de voci feminine (Alina, Ioana, Google Română, Female)
-        const femaleVoice = roVoices.find(v =>
-            /alina|ioana|female|femeie|google/i.test(v.name)
-        );
-
-        return femaleVoice || roVoices[0];
-    }
-
-    // Asigură încărcarea listei de voci în Chrome/Android
-    if ('speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = () => {
-            getRomanianFemaleVoice();
-        };
-    }
-
-    // Sună clopoțelul puternic, apoi rostește mesajul cu voce feminină
-        // Sună clopoțelul puternic, apoi rostește mesajul pe telefon
-        // Sună clopoțelul și pornește vocea imediat (fără setTimeout, ca să nu o blocheze Android)
-    function speakReminder(text) {
-        playChime();
-
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            window.speechSynthesis.resume();
-
-            // Punctele de la început creează o pauză naturală de ~0.7s cât timp sună clopoțelul
-            const utterance = new SpeechSynthesisUtterance(`. . . ${text}`);
-            utterance.lang = 'ro-RO';
-            utterance.volume = 1.0;
-            utterance.rate = 0.95;
-            utterance.pitch = 1.05;
-            window.speechSynthesis.speak(utterance);
-        }
-    }
-
-
-
-
     // La deschiderea paginii, selectează automat sectorul orei curente
     let activeSector = getSectorByTime(getCurrentTimeStr());
     setActiveSectorUI(activeSector);
@@ -138,6 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Click pe oricare dintre cele 4 sectoare ale cercului
     sectors.forEach(btn => {
         btn.addEventListener('click', () => {
+            unlockAudioOnMobile();
             setActiveSectorUI(btn.dataset.sector);
             renderAll();
         });
@@ -146,6 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Adăugare task / reminder nou
     form.addEventListener('submit', (e) => {
         e.preventDefault();
+        unlockAudioOnMobile(); // Apelul pus exact aici!
+
         const taskText = input.value.trim();
 
         if (taskText !== '') {
@@ -158,17 +142,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 text: taskText,
                 time: finalTime,
                 sector: correctSector,
-                // Dacă ai pus o oră manuală în viitor, așteaptă alarma; dacă e notiță de moment, nu sună imediat
-                notified: !isManualTime 
+                notified: !isManualTime
             };
 
             saveTask(taskObj);
             setActiveSectorUI(correctSector);
             renderAll();
 
-            // Deblochează motorul audio pe telefon la apăsarea butonului Add
-                      // Deblochează atât clopoțelul, cât și vocea pe telefon la apăsarea butonului Add
-                       // Deblochează motorul vocal pe telefon rostind "Salvat" când pui o oră
+            // Deblochează motorul vocal și confirmă auditiv salvarea
             if (isManualTime && 'speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
                 const confirmVoice = new SpeechSynthesisUtterance('Salvat');
@@ -177,15 +158,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.speechSynthesis.speak(confirmVoice);
             }
 
+            input.value = '';
+            timeInput.value = '';
         }
-
     });
 
     // Verifică la fiecare 5 secunde dacă a sosit ora vreunei sarcini
-        // Verifică la fiecare 5 secunde dacă a sosit ora vreunei sarcini
     setInterval(() => {
         if ('speechSynthesis' in window) {
-            window.speechSynthesis.resume(); // Ține motorul vocal activ pe Android
+            window.speechSynthesis.resume();
         }
 
         const currentTime = getCurrentTimeStr();
@@ -205,10 +186,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 5000);
 
-
     function renderAll() {
         const tasks = JSON.parse(localStorage.getItem('tasks_by_sector')) || [];
-        
+
         const filtered = tasks
             .filter(t => t.sector === activeSector)
             .sort((a, b) => a.time.localeCompare(b.time));
