@@ -2,7 +2,7 @@ const CACHE_NAME = 'just-to-do-v1';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
-    './style.css',
+    './style.css?v=4',
     './script.js',
     './bg-urban.png',
     './manifest.json',
