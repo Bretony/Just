@@ -1,0 +1,548 @@
+/* Resetare de bază */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Fundalul general brown -> brown-gold */
+/* Aliniere de sus în jos pentru tot layout-ul (împiedică consola să urce în sus) */
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #24120a 0%, #4a2c18 50%, #7d5e2a 100%);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 60px 30px;
+    color: #fdf8f0;
+    overflow-x: hidden;
+}
+
+.main-wrapper {
+    display: flex;
+    align-items: flex-start; /* Păstrează totul ancorat la linia de sus */
+    justify-content: space-between;
+    gap: 60px;
+    width: 100%;
+    max-width: 1750px;
+}
+
+/* --- ELEMENTUL NOU DIN STÂNGA: CERCUL MARE TIP BUTON RADIO --- */
+/* --- ELEMENTUL DIN STÂNGA: CERCUL MARE CU PADDING DE 25px --- */
+.big-radio-circle {
+    width: 520px;  /* Diametru exact cât height-ul pozei */
+    height: 520px;
+    min-width: 520px;
+    border-radius: 50%;
+    
+    /* Păstrează exact padding-ul de 25px din panoul To-Do */
+    padding: 25px; 
+    
+    /* Inelul exterior al butonului radio */
+    border: 4px solid #d4af37;
+    background: rgba(44, 24, 16, 0.92); /* Aceeași nuanță ca fundalul panoului */
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        inset 0 0 25px rgba(0, 0, 0, 0.5);
+        
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Cercul interior plin (umple tot spațiul rămas după padding-ul de 25px) */
+.big-radio-circle::after {
+    content: "";
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5c3a21 0%, #9c7a3c 45%, #d4af37 100%);
+    box-shadow: 
+        0 8px 25px rgba(0, 0, 0, 0.5),
+        inset 0 4px 20px rgba(255, 255, 255, 0.35);
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+/* Efect discret la trecerea cu mouse-ul */
+.big-radio-circle:hover {
+    box-shadow: 
+        0 20px 60px rgba(212, 175, 55, 0.25),
+        inset 0 0 45px rgba(212, 175, 55, 0.4);
+}
+
+/* --- ELEMENTUL DIN STÂNGA: CERCUL ÎMPĂRȚIT ÎN 4 SECTOARE --- */
+/* --- ELEMENTUL DIN STÂNGA: CERCUL ÎMPĂRȚIT ÎN 4 SECTOARE CENTRATE --- */
+.big-radio-circle {
+    width: 520px;
+    height: 520px;
+    min-width: 520px;
+    border-radius: 50%;
+    padding: 25px; 
+    
+    /* Centrare matematică pe ambele axe */
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    place-items: center;
+    gap: 20px; 
+
+    border: 4px solid #d4af37;
+    background: rgba(44, 24, 16, 0.92);
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        inset 0 0 25px rgba(0, 0, 0, 0.5);
+    position: relative;
+}
+
+/* Elimină orice urmă a vechiului cerc interior, dacă a mai rămas în CSS */
+.big-radio-circle::after {
+    content: none;
+}
+
+/* Stilul comun pentru toate cele 4 sectoare */
+.sector {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: linear-gradient(135deg, #5c3a21 0%, #9c7a3c 45%, #d4af37 100%);
+    border: 1px solid rgba(255, 215, 130, 0.35);
+    box-shadow: 
+        0 6px 18px rgba(0, 0, 0, 0.45),
+        inset 0 3px 12px rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+}
+
+
+/* Efect interactiv la trecerea cu mouse-ul peste fiecare sector */
+.sector:hover {
+    filter: brightness(1.12);
+    transform: scale(1.02);
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.35);
+}
+
+/* Colțurile rotunjite individual pentru fiecare sfert de cerc */
+/* Sfertul Stânga-Sus */
+.sector-1 {
+    border-radius: 100% 18px 18px 18px;
+}
+
+/* Sfertul Dreapta-Sus */
+.sector-2 {
+    border-radius: 18px 100% 18px 18px;
+}
+
+/* Sfertul Stânga-Jos */
+.sector-3 {
+    border-radius: 18px 18px 18px 100%;
+}
+
+/* Sfertul Dreapta-Jos */
+.sector-4 {
+    border-radius: 18px 18px 100% 18px;
+}
+
+/* Evidențiază discret sectorul activ la click */
+.sector.active {
+    border: 2px solid #fff3c4;
+    box-shadow: 
+        0 0 25px rgba(255, 190, 85, 0.55),
+        inset 0 0 20px rgba(255, 255, 255, 0.35);
+    filter: brightness(1.12);
+}
+
+/* Stilul pentru ora exactă afișată în dreptul mesajului */
+.task-time {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #ffbe55;
+    margin-right: 10px;
+    font-family: 'Segoe UI', sans-serif;
+    font-style: normal;
+}
+
+/* Zona cursivă din partea de jos */
+.cursive-summary {
+    margin-top: 15px;
+    padding: 15px 20px;
+    background: rgba(44, 24, 16, 0.88);
+    border: 1px solid #8c6d3f;
+    border-left: 4px solid #ffbe55;
+    border-radius: 10px;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-style: italic;
+    color: #f7e7ce;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+/* --- COLOANA STÂNGĂ: CERC + NOTIȚE CURSIVE --- */
+.left-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 520px;
+    min-width: 520px;
+}
+
+/* Notițele fără chenar, scrise cursiv sub cerc ca pe un caiet */
+.notebook-notes {
+    width: 100%;
+    margin-top: 30px;
+    padding: 0 15px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-style: italic;
+    color: #f7e7ce;
+    text-align: left;
+}
+
+#sector-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #ffbe55;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+}
+
+#sector-messages {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#sector-messages li {
+    font-size: 1.15rem;
+    line-height: 1.75;
+    margin-bottom: 8px;
+    color: #fdf8f0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    word-break: break-word;
+}
+
+#sector-messages .note-time {
+    color: #ffbe55;
+    font-weight: 700;
+    margin-right: 6px;
+}
+/* Câmpul de selectare a orei */
+#todo-time {
+    width: 105px;
+    flex-shrink: 0; /* Nu își schimbă niciodată lățimea */
+    padding: 10px 8px;
+    background-color: #3d2419;
+    color: #ffbe55;
+    border: 2px solid #8c6d3f;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    outline: none;
+    color-scheme: dark;
+}
+
+#todo-time:focus {
+    border-color: #d4af37;
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+}
+
+
+/* --- GRUPUL DIN DREAPTA: PANOU + POZĂ --- */
+.right-group {
+    display: flex;
+    align-items: flex-start; /* Consola rămâne fixă sus, nu se alungește în sus */
+    gap: 130px;
+    margin-left: auto;
+}
+
+/* Adaptare pentru ecrane mai mici (laptopuri standard / tablete) */
+@media (max-width: 1550px) {
+    .main-wrapper {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .right-group {
+        margin-left: 0;
+    }
+}
+
+
+/* --- PARTEA STÂNGĂ: PANOU TO-DO --- */
+/* Consola rigidă (lățime fixă, nimic nu iese în afară) */
+.todo-panel {
+    width: 440px;
+    min-width: 440px;
+    max-width: 440px;
+    z-index: 2;
+}
+
+#todo-form {
+    width: 100%;
+    background: rgba(44, 24, 16, 0.94);
+    padding: 20px;
+    border-radius: 12px 12px 0 0;
+    border: 1px solid #8c6d3f;
+    border-bottom: none;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+
+#todo-input {
+    flex: 1;
+    min-width: 0; /* Secretul CSS ca input-ul să nu împingă butonul Add afară */
+    padding: 10px 12px;
+    background-color: #3d2419;
+    color: #f7e7ce;
+    border: 2px solid #8c6d3f;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+#todo-input::placeholder {
+    color: #c5a059;
+    font-style: italic;
+    opacity: 0.85;
+}
+
+#todo-input:focus {
+    border-color: #d4af37;
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+}
+
+#todo-form button {
+    flex-shrink: 0; /* Butonul Add rămâne fix și nu iese din cutie */
+    background: linear-gradient(135deg, #b8860b, #d4af37);
+    color: #2c1810;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Lista din consolă se extinde doar în jos */
+#todo-list {
+    width: 100%;
+    list-style: none;
+    background: rgba(44, 24, 16, 0.94);
+    padding: 0 20px 20px 20px;
+    border-radius: 0 0 12px 12px;
+    border: 1px solid #8c6d3f;
+    border-top: none;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.45);
+}
+
+#todo-form button:hover {
+    filter: brightness(1.1);
+}
+
+
+
+#todo-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background-color: #3d2419;
+    border-left: 4px solid #d4af37;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: #f7e7ce;
+    word-break: break-word;
+}
+
+#todo-list li:last-child {
+    margin-bottom: 0;
+}
+
+#todo-list li button {
+    background-color: #8b261d;
+    color: #fdf8f0;
+    border: 1px solid #a83227;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 15px;
+    transition: background-color 0.2s;
+}
+
+#todo-list li button:hover {
+    background-color: #a83227;
+}
+
+
+/* --- PARTEA DREAPTĂ: CARDUL CU POZA ȘI TITLUL DEASUPRA --- */
+.image-card {
+    position: relative;
+    flex: 1;
+    height: 520px;
+    border-radius: 16px;
+    border: 2px solid #8c6d3f;
+    background: 
+        linear-gradient(135deg, rgba(44, 24, 16, 0.45), rgba(156, 122, 60, 0.25)),
+        url('bg-urban.png') no-repeat center center / cover;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Titlul care iese în afara pozei cu ~2.5 litere */
+.overlap-title {
+    position: absolute;
+    top: 40px;
+    left: -105px; /* Scoate primele 2.5 litere ("JUS") în afara marginii stângi a pozei */
+    font-size: 4.2rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #fff3c4 0%, #d4af37 50%, #99731b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+    pointer-events: none;
+}
+
+
+
+.image-card {
+    position: relative;
+    --offset: 105px;
+    width: 650px; /* Dimensiune fixă ca să putem sincroniza poza la milimetru */
+    height: 520px;
+    background: url('bg-urban.png') 0 0 / 650px 520px no-repeat;
+}
+
+.title-layer {
+    position: absolute;
+    top: 40px;
+    left: calc(var(--offset) * -1);
+    font-size: 4.2rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* 1. Partea din AFARA pozei ("JUS"): Are textura pozei în interiorul literelor! */
+/* 1. Partea din AFARA pozei ("JUS") umplută cu poza */
+/* 1. Partea din AFARA pozei ("JUS") umplută cu imaginea */
+.title-outside {
+    background-image: url('bg-urban.png'); /* Verifică să fie exact numele pozei tale */
+    background-size: 650px 520px;
+    background-position: 0px -40px; /* Aici era secretul: 0px în loc de var(--offset) */
+    background-repeat: no-repeat;
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    
+    /* Contur fin auriu ca să se distingă clar forma literelor pe fundalul maro */
+    -webkit-text-stroke: 1.5px #d4af37; 
+    
+    clip-path: inset(0 calc(100% - var(--offset)) 0 0);
+}
+
+
+/* 2. Partea din INTERIORUL pozei ("T TO DO"): Devine auriu plin peste imagine */
+.title-inside {
+    color: #d4af37;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+    clip-path: inset(0 0 0 var(--offset));
+}
+
+/* =========================================================
+   ADAPTARE PENTRU MOBIL PORTRET (Poza -> Consola -> Cercul -> Mesajele)
+   ========================================================= */
+@media (max-width: 900px) {
+    body {
+        padding: 25px 15px 50px 15px;
+    }
+
+    .main-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 30px;
+        padding: 0;
+        width: 100%;
+    }
+
+    /* Dizolvă containerele intermediare pe mobil ca să putem reordona cele 4 piese */
+    .left-column,
+    .right-group {
+        display: contents;
+    }
+
+    /* 1. POZA (Prima pe verticală) */
+    .image-card {
+        order: 1;
+        width: 100%;
+        max-width: 440px;
+        height: 240px;
+        --offset: 45px; /* Iese puțin în stânga, proporțional cu ecranul telefonului */
+        background-size: cover;
+        background-position: center;
+        margin-left: 20px; /* Lasă loc în stânga pentru literele care ies în afară */
+    }
+
+    .title-layer {
+        top: 20px;
+        font-size: 2.3rem;
+        letter-spacing: 2px;
+    }
+
+    .title-outside {
+        background-size: 440px 240px;
+        background-position: 0px -20px;
+    }
+
+    /* 2. CONSOLA (A doua pe verticală) */
+    .todo-panel {
+        order: 2;
+        width: 100%;
+        min-width: 0;
+        max-width: 440px;
+    }
+
+    #todo-form {
+        padding: 15px;
+        gap: 6px;
+    }
+
+    #todo-time {
+        width: 92px;
+        font-size: 13px;
+        padding: 10px 6px;
+    }
+
+    /* 3. CERCUL CU 4 SECTOARE (Al treilea pe verticală) */
+    .big-radio-circle {
+        order: 3;
+        width: 310px;
+        height: 310px;
+        min-width: 310px;
+        padding: 16px;
+        gap: 14px;
+    }
+
+    /* 4. MESAJELE CURSIVE (Ultimele pe verticală) */
+    .notebook-notes {
+        order: 4;
+        width: 100%;
+        max-width: 440px;
+        margin-top: 0;
+        padding: 0 10px;
+    }
+}

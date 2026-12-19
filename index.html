@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Local Storage</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#24120a">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+</head>
+<body>
+<div class="main-wrapper">
+    <!-- COLOANA STÂNGĂ: Cercul + Notițele cursive dedesubt -->
+    <div class="left-column">
+        <div class="big-radio-circle">
+            <button type="button" class="sector sector-1" data-sector="4"></button>
+            <button type="button" class="sector sector-2 active" data-sector="1"></button>
+            <button type="button" class="sector sector-3" data-sector="3"></button>
+            <button type="button" class="sector sector-4" data-sector="2"></button>
+        </div>
+
+        <!-- Notițele cursive fără chenar, direct sub cerc -->
+        <div id="sector-display" class="notebook-notes">
+            <p id="sector-title">Dimineață (06:00 - 12:00)</p>
+            <ul id="sector-messages"></ul>
+        </div>
+    </div>
+
+    <!-- COLOANA DREAPTĂ: Consola rigidă + Poza -->
+    <div class="right-group">
+        <div class="todo-panel">
+            <form id="todo-form">
+                <input type="time" id="todo-time">
+                <input type="text" id="todo-input" placeholder="Adaugă un task..." required>
+                <button type="submit">Add</button>
+            </form>
+            <ul id="todo-list"></ul>
+        </div>
+
+        <div class="image-card">
+            <h1 class="title-layer title-outside">JUST TO DO</h1>
+            <h1 class="title-layer title-inside" aria-hidden="true">JUST TO DO</h1>
+        </div>
+    </div>
+</div>
+
+
+
+
+    <script src="script.js"></script>
+
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(() => console.log('PWA Service Worker activ!'))
+                .catch(err => console.error('Eroare Service Worker:', err));
+        });
+    }
+</script>
+
+</body>
+</html>
