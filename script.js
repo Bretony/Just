@@ -102,20 +102,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sună clopoțelul puternic, apoi rostește mesajul cu voce feminină
         // Sună clopoțelul puternic, apoi rostește mesajul pe telefon
+        // Sună clopoțelul și pornește vocea imediat (fără setTimeout, ca să nu o blocheze Android)
     function speakReminder(text) {
         playChime();
 
-        setTimeout(() => {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'ro-RO'; // Lasă telefonul să aleagă automat vocea feminină nativă
-                utterance.volume = 1.0;
-                utterance.rate = 0.95;
-                utterance.pitch = 1.05;
-                window.speechSynthesis.speak(utterance);
-            }
-        }, 800);
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.resume();
+
+            // Punctele de la început creează o pauză naturală de ~0.7s cât timp sună clopoțelul
+            const utterance = new SpeechSynthesisUtterance(`. . . ${text}`);
+            utterance.lang = 'ro-RO';
+            utterance.volume = 1.0;
+            utterance.rate = 0.95;
+            utterance.pitch = 1.05;
+            window.speechSynthesis.speak(utterance);
+        }
     }
 
 
@@ -180,25 +182,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Verifică la fiecare 5 secunde dacă a sosit ora vreunei sarcini
+        // Verifică la fiecare 5 secunde dacă a sosit ora vreunei sarcini
     setInterval(() => {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.resume(); // Ține motorul vocal activ pe Android
+        }
+
         const currentTime = getCurrentTimeStr();
         let tasks = JSON.parse(localStorage.getItem('tasks_by_sector')) || [];
         let updated = false;
 
         tasks.forEach(task => {
             if (!task.notified && task.time === currentTime) {
-                // Rostește reminder-ul vocal!
                 speakReminder(`Atenție! Este ora ${task.time}. Aveți sarcina: ${task.text}`);
                 task.notified = true;
                 updated = true;
             }
         });
 
-        // Salvează starea "notified: true" ca să nu repete alarma în același minut
         if (updated) {
             localStorage.setItem('tasks_by_sector', JSON.stringify(tasks));
         }
     }, 5000);
+
 
     function renderAll() {
         const tasks = JSON.parse(localStorage.getItem('tasks_by_sector')) || [];
