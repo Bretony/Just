@@ -465,84 +465,104 @@ body {
 /* =========================================================
    ADAPTARE PENTRU MOBIL PORTRET (Poza -> Consola -> Cercul -> Mesajele)
    ========================================================= */
-@media (max-width: 900px) {
-    body {
-        padding: 25px 15px 50px 15px;
+/* =========================================================
+   REPARAȚIE MOBIL PORTRET (Poza -> Consola -> Cercul -> Mesajele)
+   ========================================================= */
+@media screen and (max-width: 900px) {
+    html, body {
+        display: block !important;
+        height: auto !important;
+        min-height: 100vh;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 20px 15px 60px 15px !important;
     }
 
+    /* Transformăm totul într-o singură coloană verticală ordonată */
     .main-wrapper {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 30px;
-        padding: 0;
-        width: 100%;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 28px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
     }
 
-    /* Dizolvă containerele intermediare pe mobil ca să putem reordona cele 4 piese */
     .left-column,
     .right-group {
-        display: contents;
+        display: contents !important;
     }
 
-    /* 1. POZA (Prima pe verticală) */
+    /* 1. POZA (Prima sus, cu titlul JUST TO DO ieșit ușor în stânga) */
     .image-card {
-        order: 1;
-        width: 100%;
-        max-width: 440px;
-        height: 240px;
-        --offset: 45px; /* Iese puțin în stânga, proporțional cu ecranul telefonului */
-        background-size: cover;
-        background-position: center;
-        margin-left: 20px; /* Lasă loc în stânga pentru literele care ies în afară */
+        order: 1 !important;
+        display: block !important;
+        position: relative !important;
+        width: calc(100% - 25px) !important;
+        max-width: 420px !important;
+        height: 220px !important;
+        min-height: 220px !important;
+        margin-left: 25px !important; /* Lasă loc în stânga pentru literele JUS */
+        --offset: 42px;
+        background-size: cover !important;
+        background-position: center !important;
     }
 
     .title-layer {
-        top: 20px;
-        font-size: 2.3rem;
-        letter-spacing: 2px;
+        top: 18px !important;
+        left: calc(var(--offset) * -1) !important;
+        font-size: 2.1rem !important;
+        letter-spacing: 2px !important;
     }
 
     .title-outside {
-        background-size: 440px 240px;
-        background-position: 0px -20px;
+        background-size: 420px 220px !important;
+        background-position: 0px -18px !important;
+        clip-path: inset(0 calc(100% - var(--offset)) 0 0) !important;
+    }
+
+    .title-inside {
+        clip-path: inset(0 0 0 var(--offset)) !important;
     }
 
     /* 2. CONSOLA (A doua pe verticală) */
     .todo-panel {
-        order: 2;
-        width: 100%;
-        min-width: 0;
-        max-width: 440px;
+        order: 2 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 440px !important;
     }
 
     #todo-form {
-        padding: 15px;
-        gap: 6px;
+        padding: 14px !important;
+        gap: 6px !important;
     }
 
     #todo-time {
-        width: 92px;
-        font-size: 13px;
-        padding: 10px 6px;
+        width: 90px !important;
+        font-size: 13px !important;
+        padding: 10px 6px !important;
     }
 
     /* 3. CERCUL CU 4 SECTOARE (Al treilea pe verticală) */
     .big-radio-circle {
-        order: 3;
-        width: 310px;
-        height: 310px;
-        min-width: 310px;
-        padding: 16px;
-        gap: 14px;
+        order: 3 !important;
+        width: 300px !important;
+        height: 300px !important;
+        min-width: 300px !important;
+        padding: 16px !important;
+        gap: 14px !important;
     }
 
-    /* 4. MESAJELE CURSIVE (Ultimele pe verticală) */
+    /* 4. MESAJELE CURSIVE (Ultimele jos) */
     .notebook-notes {
-        order: 4;
-        width: 100%;
-        max-width: 440px;
-        margin-top: 0;
-        padding: 0 10px;
+        order: 4 !important;
+        width: 100% !important;
+        max-width: 440px !important;
+        margin-top: 0 !important;
+        padding: 0 10px !important;
     }
 }
