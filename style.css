@@ -49,10 +49,9 @@ body {
     gap: 20px;
     border: 4px solid #d4af37;
     background: rgba(44, 24, 16, 0.92);
-    box-shadow: 
+    box-shadow:
         0 20px 50px rgba(0, 0, 0, 0.6),
         inset 0 0 25px rgba(0, 0, 0, 0.5);
-    /* position: relative; */
 }
 
 .sector {
@@ -63,7 +62,7 @@ body {
     user-select: none;
     background: linear-gradient(135deg, #5c3a21 0%, #9c7a3c 45%, #d4af37 100%);
     border: 1px solid rgba(255, 215, 130, 0.35);
-    box-shadow: 
+    box-shadow:
         0 6px 18px rgba(0, 0, 0, 0.45),
         inset 0 3px 12px rgba(255, 255, 255, 0.25);
     cursor: pointer;
@@ -76,14 +75,25 @@ body {
     box-shadow: 0 8px 25px rgba(212, 175, 55, 0.35);
 }
 
-.sector-1 { border-radius: 100% 18px 18px 18px; }
-.sector-2 { border-radius: 18px 100% 18px 18px; }
-.sector-3 { border-radius: 18px 18px 18px 100%; }
-.sector-4 { border-radius: 18px 18px 100% 18px; }
+.sector-1 {
+    border-radius: 100% 18px 18px 18px;
+}
+
+.sector-2 {
+    border-radius: 18px 100% 18px 18px;
+}
+
+.sector-3 {
+    border-radius: 18px 18px 18px 100%;
+}
+
+.sector-4 {
+    border-radius: 18px 18px 100% 18px;
+}
 
 .sector.active {
     border: 2px solid #fff3c4;
-    box-shadow: 
+    box-shadow:
         0 0 25px rgba(255, 190, 85, 0.55),
         inset 0 0 20px rgba(255, 255, 255, 0.35);
     filter: brightness(1.12);
@@ -299,9 +309,17 @@ body {
 }
 
 @keyframes pulseRecord {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.08); }
-    100% { transform: scale(1); }
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+
+    100% {
+        transform: scale(1);
+    }
 }
 
 /* Mic buton de ascultare manuală în dreptul task-urilor care au voce salvată */
@@ -314,7 +332,6 @@ body {
     margin-left: 8px !important;
     border-radius: 6px;
 }
-
 
 /* --- CARDUL CU POZA ȘI TITLUL DEASUPRA --- */
 .image-card {
@@ -362,7 +379,9 @@ body {
    MOBIL PORTRET (Poza -> Consola -> Cercul -> Mesajele)
    ========================================================= */
 @media screen and (max-width: 900px) {
-    html, body {
+
+    html,
+    body {
         display: block !important;
         height: auto !important;
         min-height: 100vh;
@@ -421,30 +440,14 @@ body {
         clip-path: inset(0 0 0 var(--offset)) !important;
     }
 
-    /* 2. CONSOLA */
+    /* 2. CONSOLA (resetăm marginile de pe desktop și compactăm controalele) */
     .todo-panel {
         order: 2 !important;
         width: 100% !important;
         min-width: 0 !important;
         max-width: 440px !important;
-    }
-
-    #todo-form {
-        padding: 14px !important;
-        gap: 6px !important;
-    }
-
-    #todo-time {
-        width: 90px !important;
-        font-size: 13px !important;
-        padding: 10px 6px !important;
-    }
-    /* 2. CONSOLA (compactată ca să încapă Ora + Input + Microfon + Add) */
-    .todo-panel {
-        order: 2 !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: 440px !important;
+        margin-top: 0 !important;
+        margin-right: 0 !important;
     }
 
     #todo-form {
@@ -468,6 +471,9 @@ body {
         height: 36px !important;
         padding: 0 !important;
         font-size: 15px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
 
     #todo-form button[type="submit"] {
