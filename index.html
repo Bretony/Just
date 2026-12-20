@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Input Local Storage</title>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css">
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#24120a">
@@ -32,11 +32,13 @@
     <!-- COLOANA DREAPTĂ: Consola rigidă + Poza -->
     <div class="right-group">
         <div class="todo-panel">
-            <form id="todo-form">
-                <input type="time" id="todo-time">
-                <input type="text" id="todo-input" placeholder="Adaugă un task..." required>
-                <button type="submit">Add</button>
-            </form>
+           <form id="todo-form">
+    <input type="time" id="todo-time">
+    <input type="text" id="todo-input" placeholder="Adaugă un task..." required>
+    <button type="button" id="record-btn" title="Înregistrează mesaj vocal">🎤</button>
+    <button type="submit">Add</button>
+</form>
+
             <ul id="todo-list"></ul>
         </div>
 
@@ -52,15 +54,24 @@
 
     <script src="script.js"></script>
 
-    <script>
+   <script>
     if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js')
-                .then(() => console.log('PWA Service Worker activ!'))
-                .catch(err => console.error('Eroare Service Worker:', err));
-        });
+        if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+            // Pe calculator (Live Server): dezactivează automat cache-ul ca să vezi imediat orice modificare CSS
+            navigator.serviceWorker.getRegistrations().then(registrations => {
+                for (let reg of registrations) {
+                    reg.unregister();
+                }
+            });
+        } else {
+            // Online (GitHub Pages / Telefon): activează modul offline PWA
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js');
+            });
+        }
     }
 </script>
+
 
 </body>
 </html>
