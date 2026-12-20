@@ -439,6 +439,41 @@ body {
         font-size: 13px !important;
         padding: 10px 6px !important;
     }
+    /* 2. CONSOLA (compactată ca să încapă Ora + Input + Microfon + Add) */
+    .todo-panel {
+        order: 2 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 440px !important;
+    }
+
+    #todo-form {
+        padding: 12px !important;
+        gap: 5px !important;
+    }
+
+    #todo-time {
+        width: 82px !important;
+        font-size: 12px !important;
+        padding: 9px 4px !important;
+    }
+
+    #todo-input {
+        padding: 9px 8px !important;
+        font-size: 14px !important;
+    }
+
+    #record-btn {
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        font-size: 15px !important;
+    }
+
+    #todo-form button[type="submit"] {
+        padding: 9px 12px !important;
+        font-size: 14px !important;
+    }
 
     /* 3. CERCUL */
     .big-radio-circle {
