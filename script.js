@@ -1,4 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // --- CONFIGURARE SUPABASE & WEB PUSH ---
+    const SUPABASE_URL = 'https://uytyjmkuccnqpaqqhinu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_3EdYscZACKWFMvppOF-HHA_Ar01wZ0w';
+    const VAPID_PUBLIC_KEY = 'BOYrHO8aqmS-FUesmRiXrS_Ys52v5-TsZkEKvi2w7nG1hwz33sco7FvBelQT-c1z9nMbCHr63QFInZHLj8OK7mA';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const form = document.getElementById('todo-form');
     const timeInput = document.getElementById('todo-time');
     const input = document.getElementById('todo-input');
@@ -16,13 +23,13 @@ document.addEventListener('DOMContentLoaded', () => {
         '4': { label: 'Noapte (00:00 - 06:00)' }        // Stânga-Sus
     };
 
-    // Variabile pentru înregistrarea vocală
+    let allTasksCache = [];
     let mediaRecorder = null;
     let audioChunks = [];
-    let currentRecordedAudio = null; // Stochează înregistrarea curentă (Base64) înainte de Add
+    let currentRecordedAudio = null;
     let isRecording = false;
 
-    // 1. Un singur AudioContext global pentru clopoțel
+    // 1. AudioContext global pentru clopoțel
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const sharedAudioCtx = AudioCtx ? new AudioCtx() : null;
 
@@ -32,10 +39,62 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    document.addEventListener('click', unlockAudioOnMobile, { once: true });
-    document.addEventListener('touchstart', unlockAudioOnMobile, { once: true });
+    // Conversie cheie VAPID pentru Web Push
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    }
 
-    // Logica butonului de microfon (Apasă pentru Start, apasă din nou pentru Stop)
+    // Abonează telefonul / browserul la notificări Push în Supabase
+    async function subscribeToPushNotifications() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+
+        try {
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') return;
+
+            const registration = await navigator.serviceWorker.ready;
+            let subscription = await registration.pushManager.getSubscription();
+
+            if (!subscription) {
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+                });
+            }
+
+            // Salvează abonamentul în push_subscriptions dacă nu există deja
+            const subJson = subscription.toJSON();
+            const { data: existing } = await supabaseClient
+                .from('push_subscriptions')
+                .select('id')
+                .eq('utilizator', 'just_todo_user')
+                .contains('subscription', { endpoint: subJson.endpoint });
+
+            if (!existing || existing.length === 0) {
+                await supabaseClient.from('push_subscriptions').insert({
+                    utilizator: 'just_todo_user',
+                    subscription: subJson
+                });
+            }
+        } catch (err) {
+            console.log('Push subscription info:', err);
+        }
+    }
+
+    // Activează sunetul și cere permisiunea Push la prima atingere a ecranului
+    document.addEventListener('click', () => {
+        unlockAudioOnMobile();
+        subscribeToPushNotifications();
+    }, { once: true });
+
+    // Logica butonului de microfon
     recordBtn.addEventListener('click', async () => {
         unlockAudioOnMobile();
 
@@ -46,9 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 audioChunks = [];
 
                 mediaRecorder.ondataavailable = (event) => {
-                    if (event.data.size > 0) {
-                        audioChunks.push(event.data);
-                    }
+                    if (event.data.size > 0) audioChunks.push(event.data);
                 };
 
                 mediaRecorder.onstop = () => {
@@ -56,11 +113,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     const reader = new FileReader();
                     reader.readAsDataURL(audioBlob);
                     reader.onloadend = () => {
-                        currentRecordedAudio = reader.result; // Audio salvat ca text Base64
+                        currentRecordedAudio = reader.result;
                         recordBtn.textContent = '✅';
                         recordBtn.title = 'Mesaj vocal pregătit! Apasă Add.';
                     };
-                    // Oprește microfonul ca să dispară iconița roșie din bara telefonului
                     stream.getTracks().forEach(track => track.stop());
                 };
 
@@ -70,10 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 recordBtn.textContent = '⏹️';
             } catch (err) {
                 alert('Nu s-a putut accesa microfonul. Verifică permisiunile browserului.');
-                console.error(err);
             }
         } else {
-            // Oprește înregistrarea
             if (mediaRecorder && mediaRecorder.state !== 'inactive') {
                 mediaRecorder.stop();
             }
@@ -85,9 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Clopoțel puternic pe 2 note
     function playChime() {
         if (!sharedAudioCtx) return;
-        if (sharedAudioCtx.state === 'suspended') {
-            sharedAudioCtx.resume();
-        }
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
 
         const now = sharedAudioCtx.currentTime;
 
@@ -96,10 +148,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const gainMain = sharedAudioCtx.createGain();
             oscMain.type = 'triangle';
             oscMain.frequency.setValueAtTime(freq, startTime);
-
             gainMain.gain.setValueAtTime(1.0, startTime);
             gainMain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
             oscMain.connect(gainMain);
             gainMain.connect(sharedAudioCtx.destination);
             oscMain.start(startTime);
@@ -109,10 +159,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const gainOver = sharedAudioCtx.createGain();
             oscOver.type = 'sine';
             oscOver.frequency.setValueAtTime(freq * 2, startTime);
-
             gainOver.gain.setValueAtTime(0.45, startTime);
             gainOver.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.7);
-
             oscOver.connect(gainOver);
             gainOver.connect(sharedAudioCtx.destination);
             oscOver.start(startTime);
@@ -123,20 +171,17 @@ document.addEventListener('DOMContentLoaded', () => {
         ringNote(880.00, now + 0.28, 1.3);
     }
 
-    // Redă clopoțelul + mesajul vocal înregistrat (dacă există)
     function triggerAlarm(audioBase64) {
         playChime();
-
         if (audioBase64) {
             setTimeout(() => {
                 const recordedVoice = new Audio(audioBase64);
                 recordedVoice.volume = 1.0;
                 recordedVoice.play().catch(err => console.log('Eroare redare voce:', err));
-            }, 900); // Pornește vocea înregistrată la 0.9s după clopoțel
+            }, 900);
         }
     }
 
-    // Obține ora exactă curentă în format HH:MM
     function getCurrentTimeStr() {
         const now = new Date();
         const hours = String(now.getHours()).padStart(2, '0');
@@ -144,7 +189,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${hours}:${minutes}`;
     }
 
-    // Repartizează automat ora în cadranul corect
     function getSectorByTime(timeStr) {
         const hour = parseInt(timeStr.split(':')[0], 10);
         if (hour >= 6 && hour < 12) return '1';
@@ -153,10 +197,11 @@ document.addEventListener('DOMContentLoaded', () => {
         return '4';
     }
 
-    // La deschiderea paginii, selectează automat sectorul orei curente
     let activeSector = getSectorByTime(getCurrentTimeStr());
     setActiveSectorUI(activeSector);
-    renderAll();
+
+    // Încarcă datele inițiale din Supabase
+    fetchTasksFromSupabase();
 
     function setActiveSectorUI(sectorId) {
         activeSector = sectorId;
@@ -173,39 +218,57 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Adăugare task / reminder nou
-    form.addEventListener('submit', (e) => {
+    // Încarcă sarcinile din Supabase și verifică dacă aplicația a fost deschisă dintr-o notificare Push
+    async function fetchTasksFromSupabase() {
+        const { data, error } = await supabaseClient
+            .from('just_todo_tasks')
+            .select('*')
+            .order('task_time', { ascending: true });
+
+        if (!error && data) {
+            allTasksCache = data;
+            renderAll();
+
+            // Dacă ai deschis aplicația apăsând pe notificarea Push (?playTask=ID), redă vocea!
+            const urlParams = new URLSearchParams(window.location.search);
+            const playTaskId = urlParams.get('playTask');
+            if (playTaskId) {
+                const targetTask = allTasksCache.find(t => String(t.id) === String(playTaskId));
+                if (targetTask) {
+                    setActiveSectorUI(targetTask.sector);
+                    renderAll();
+                    if (targetTask.audio_data) {
+                        triggerAlarm(targetTask.audio_data);
+                    }
+                }
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+    }
+
+    // Adăugare task / reminder nou în Supabase
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         unlockAudioOnMobile();
-
-        // Dacă ai uitat să oprești microfonul înainte de Add, îl oprim automat
+        subscribeToPushNotifications();
         if (isRecording && mediaRecorder) {
             mediaRecorder.stop();
             isRecording = false;
             recordBtn.classList.remove('recording');
         }
-
         const taskText = input.value.trim();
-
         if (taskText !== '') {
             const isManualTime = timeInput.value !== '';
             const finalTime = isManualTime ? timeInput.value : getCurrentTimeStr();
             const correctSector = getSectorByTime(finalTime);
-
-            const taskObj = {
-                id: Date.now(),
+            const newTask = {
                 text: taskText,
-                time: finalTime,
+                task_time: finalTime,
                 sector: correctSector,
-                audio: currentRecordedAudio, // Atașează vocea înregistrată (sau null)
+                audio_data: currentRecordedAudio,
                 notified: !isManualTime
             };
-
-            saveTask(taskObj);
-            setActiveSectorUI(correctSector);
-            renderAll();
-
-            // Resetează formularul, starea microfonului și pune cursorul înapoi în input
+            // Resetează formularul imediat
             form.reset();
             input.value = '';
             timeInput.value = '';
@@ -213,95 +276,88 @@ document.addEventListener('DOMContentLoaded', () => {
             recordBtn.textContent = '🎤';
             recordBtn.title = 'Înregistrează mesaj vocal';
             input.focus();
+            // Salvează în Supabase
+            const { data, error } = await supabaseClient
+                .from('just_todo_tasks')
+                .insert([newTask])
+                .select();
+            if (!error && data && data.length > 0) {
+                allTasksCache.push(data[0]);
+                setActiveSectorUI(correctSector);
+                renderAll();
+            }
         }
     });
-
-    // Verifică la fiecare 5 secunde dacă a sosit ora vreunei sarcini
-    setInterval(() => {
+    // Dacă aplicația este deschisă pe ecran, verifică și local din 5 în 5 secunde
+    setInterval(async () => {
         const currentTime = getCurrentTimeStr();
-        let tasks = JSON.parse(localStorage.getItem('tasks_by_sector')) || [];
-        let updated = false;
-
-        tasks.forEach(task => {
-            if (!task.notified && task.time === currentTime) {
-                triggerAlarm(task.audio);
+        for (let task of allTasksCache) {
+            if (!task.notified && task.task_time === currentTime) {
+                triggerAlarm(task.audio_data);
                 task.notified = true;
-                updated = true;
+                await supabaseClient
+                    .from('just_todo_tasks')
+                    .update({ notified: true })
+                    .eq('id', task.id);
             }
-        });
-
-        if (updated) {
-            localStorage.setItem('tasks_by_sector', JSON.stringify(tasks));
         }
     }, 5000);
-
     function renderAll() {
-        const tasks = JSON.parse(localStorage.getItem('tasks_by_sector')) || [];
-
-        const filtered = tasks
+        const filtered = allTasksCache
             .filter(t => t.sector === activeSector)
-            .sort((a, b) => a.time.localeCompare(b.time));
-
-        // 1. Lista principală din consolă
+            .sort((a, b) => a.task_time.localeCompare(b.task_time));
+        // 1. Lista principală din consolă (text tăiat elegant cu "...")
         list.innerHTML = '';
         filtered.forEach(taskObj => {
             const li = document.createElement('li');
-
             const contentSpan = document.createElement('span');
-            contentSpan.innerHTML = `<span class="task-time">${taskObj.time}</span> ${taskObj.text}`;
-
+            contentSpan.className = 'task-text-truncate';
+            contentSpan.innerHTML = `<span class="task-time">${taskObj.task_time}</span> ${ taskObj.text }`;
             const actionsDiv = document.createElement('div');
-            actionsDiv.style.display = 'flex';
-            actionsDiv.style.alignItems = 'center';
-
-            // Dacă task-ul are mesaj vocal înregistrat, afișează un mic buton ▶ pentru reascultare
-            if (taskObj.audio) {
+            actionsDiv.className = 'task-actions';
+            if (taskObj.audio_data) {
                 const playBtn = document.createElement('button');
                 playBtn.type = 'button';
                 playBtn.className = 'play-voice-btn';
                 playBtn.textContent = '▶';
-playBtn.title = 'Ascultă mesajul vocal';
-playBtn.addEventListener('click', () => {
-const audio = new Audio(taskObj.audio);
-audio.play();
-});
-actionsDiv.appendChild(playBtn);
-}
-const deleteBtn = document.createElement('button');
-deleteBtn.textContent = 'Delete';
-deleteBtn.addEventListener('click', () => {
-deleteTask(taskObj.id);
-renderAll();
-});
-actionsDiv.appendChild(deleteBtn);
-li.appendChild(contentSpan);
-li.appendChild(actionsDiv);
-list.appendChild(li);
-});
-// 2. Notițele cursive fără chenar de sub cerc
-sectorTitle.textContent = sectorConfig[activeSector].label;
-sectorMessages.innerHTML = '';
-if (filtered.length === 0) {
-const emptyLi = document.createElement('li');
-emptyLi.textContent = '— Niciun mesaj notat pentru acest interval.';
-sectorMessages.appendChild(emptyLi);
-} else {
-filtered.forEach(t => {
-const noteLi = document.createElement('li');
-const voiceIcon = t.audio ? ' 🎙️' : '';
-noteLi.innerHTML = `— <span class="note-time">${t.time}</span> „${t.text}”${voiceIcon}`;
-sectorMessages.appendChild(noteLi);
-});
-}
-}
-function saveTask(taskObj) {
-const tasks = JSON.parse(localStorage.getItem('tasks_by_sector')) || [];
-tasks.push(taskObj);
-localStorage.setItem('tasks_by_sector', JSON.stringify(tasks));
-}
-function deleteTask(id) {
-let tasks = JSON.parse(localStorage.getItem('tasks_by_sector')) || [];
-tasks = tasks.filter(task => task.id !== id);
-localStorage.setItem('tasks_by_sector', JSON.stringify(tasks));
-}
+                playBtn.title = 'Ascultă mesajul vocal';
+                playBtn.addEventListener('click', () => {
+                    const audio = new Audio(taskObj.audio_data);
+                    audio.play();
+                });
+                actionsDiv.appendChild(playBtn);
+            }
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.addEventListener('click', async () => {
+                allTasksCache = allTasksCache.filter(t => t.id !== taskObj.id);
+                renderAll();
+                await supabaseClient
+                    .from('just_todo_tasks')
+                    .delete()
+                    .eq('id', taskObj.id);
+            });
+            actionsDiv.appendChild(deleteBtn);
+            li.appendChild(contentSpan);
+            li.appendChild(actionsDiv);
+            list.appendChild(li);
+        });
+        // 2. Notițele cursive fără chenar de sub cerc
+        sectorTitle.textContent = sectorConfig[activeSector].label;
+        sectorMessages.innerHTML = '';
+        if (filtered.length === 0) {
+            const emptyLi = document.createElement('li');
+            emptyLi.textContent = '— Niciun mesaj notat pentru acest interval.';
+            sectorMessages.appendChild(emptyLi);
+        } else {
+            filtered.forEach(t => {
+                const noteLi = document.createElement('li');
+                const voiceIcon = t.audio_data ? ' 🎙️' : '';
+                noteLi.innerHTML = `— <span class="note-time">${t.task_time}</span> „${ t.text }”${ voiceIcon }`;
+                sectorMessages.appendChild(noteLi);
+            });
+        }
+    }
 });

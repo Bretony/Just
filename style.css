@@ -229,16 +229,63 @@ body {
     filter: brightness(1.1);
 }
 
-#todo-list {
-    width: 100%;
-    list-style: none;
-    background: rgba(44, 24, 16, 0.94);
-    padding: 0 20px 20px 20px;
-    border-radius: 0 0 12px 12px;
-    border: 1px solid #8c6d3f;
-    border-top: none;
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.45);
+/* Rândul din consolă */
+#todo-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background-color: #3d2419;
+    border-left: 4px solid #d4af37;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: #f7e7ce;
+    overflow: hidden; /* Previne ieșirea din chenar */
 }
+
+/* Textul din consolă: se taie elegant cu "..." pe un singur rând */
+.task-text-truncate {
+    flex: 1;
+    min-width: 0; /* Obligatoriu în Flexbox ca să funcționeze ellipsis */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Grupul de butoane (Play + Delete): stau fixe în dreapta și nu se înghesuie */
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0; /* Împiedică turtirea sau înghesuirea butoanelor */
+}
+
+.play-voice-btn {
+    background: transparent !important;
+    border: 1px solid #d4af37 !important;
+    color: #ffbe55 !important;
+    padding: 5px 9px !important;
+    font-size: 13px !important;
+    margin: 0 !important;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#todo-list li .delete-btn {
+    background-color: #8b261d;
+    color: #fdf8f0;
+    border: 1px solid #a83227;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0 !important;
+    transition: background-color 0.2s;
+}
+
 
 #todo-list li {
     display: flex;
